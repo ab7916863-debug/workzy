@@ -1113,7 +1113,15 @@
         localStorage.removeItem('jobconnect_user_name');
         window.location.reload(); // Page reload karega aur wapas login button aa jayega
       });
-    }
+    } else {
+            // Agar user logged in nahi hai -> Sign In dikhao, hardcoded profile nahi
+            if (authBtn) {
+                authBtn.style.display = 'inline-flex';
+                authBtn.innerText = 'Sign In';
+            }
+            const sidebarProfile = document.querySelector('.jc-sidebar-profile');
+            if (sidebarProfile) sidebarProfile.style.display = 'none';
+        }
   });
 </script>
 
