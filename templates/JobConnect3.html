@@ -1119,10 +1119,18 @@
                 authBtn.style.display = 'inline-flex';
                 authBtn.innerText = 'Sign In';
             }
-            const sidebarProfile = document.querySelector('.jc-sidebar-profile');
+            const sidebarProfile = document.querySelector('.jc-pro-profile');
             if (sidebarProfile) sidebarProfile.style.display = 'none';
         }
   });
+
+    function toggleMobileSidebar() {
+      const sidebar = document.querySelector('.jc-pro-sidebar');
+      if (sidebar) {
+         sidebar.classList.toggle('open');
+  }
+}
+    
 </script>
 
 <script>
