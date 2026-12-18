@@ -416,6 +416,42 @@
   font-weight: 600;
   color: #8392a8;
 }
+    /* Mobile Responsive Fix (768px ya chhoti screen ke liye) */
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+
+  /* Main wrapper/container jo lamp aur card ko side-by-side rakhta hai */
+  .container, .main-wrapper, .auth-wrapper, .login-wrapper {
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 16px !important;
+    padding: 0 !important;
+  }
+
+  /* Login / Create Account card ko screen ke fit karo */
+  .card, .auth-card, .login-card, .form-container {
+    width: 100% !important;
+    max-width: 380px !important;
+    margin: 0 auto !important;
+    padding: 24px 18px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Lamp ko phone par chhota ya hide kar do taaki card poora dikhe */
+  .lamp-container, .lamp-wrapper, .lamp {
+    display: none !important;
+  }
+}
+    
   </style>
 </head>
 <body class="theme-yellow">
