@@ -16,6 +16,10 @@ socketio = SocketIO(app, cors_allowed_origins="*")
 def home():
     return render_template('JobConnect3.html')
 
+@app.route("/login2.html")
+def login_page():
+    return render_template("login2.html")
+
 # Database Init: Messages + Real Users Table
 def init_db():
     conn = sqlite3.connect('chat.db')
