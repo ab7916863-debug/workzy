@@ -1,1 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Animated Lamp Login</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    :root {
+      --active-color: #eaea58;
+      --active-glow: rgba(255, 209, 92, 0.45);
+      --beam-gradient: linear-gradient(to bottom, rgba(255, 209, 92, 0.8) 0%, rgba(255, 209, 92, 0.3) 30%, rgba(255, 209, 92, 0.05) 75%, transparent 100%);
+    }
 
+    body.theme-yellow {
+      --active-color: #eae841;
+      --active-glow: rgba(255, 209, 92, 0.45);
+      --beam-gradient: linear-gradient(to bottom, rgba(255, 209, 92, 0.8) 0%, rgba(255, 209, 92, 0.3) 30%, rgba(255, 209, 92, 0.05) 75%, transparent 100%);
+    }
+
+    body.theme-cyan {
+      --active-color: #00e5ff;
+      --active-glow: rgba(0, 229, 255, 0.45);
+      --beam-gradient: linear-gradient(to bottom, rgba(0, 229, 255, 0.8) 0%, rgba(0, 229, 255, 0.3) 30%, rgba(0, 229, 255, 0.05) 75%, transparent 100%);
+    }
+
+    body.theme-purple {
+      --active-color: #c040fd;
+      --active-glow: rgba(192, 64, 253, 0.5);
+      --beam-gradient: linear-gradient(to bottom, rgba(192, 64, 253, 0.8) 0%, rgba(192, 64, 253, 0.3) 30%, rgba(192, 64, 253, 0.05) 75%, transparent 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #080b12;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      color: #fff;
+    }
+
+    .wrapper {
+      position: relative;
+      width: 1000px;
+      height: 640px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 40px;
+    }
+
+    /* ================= LAMP SECTION ================= */
+    .lamp-side {
+      position: relative;
+      width: 440px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 5;
+    }
+
+    .light-cone {
+      position: absolute;
+      top: 108px;
+      left: 50%;
+      transform: translateX(-50%) scaleY(0.6);
+      transform-origin: top center;
+      width: 420px;
+      height: 520px;
+      background: var(--beam-gradient);
+      clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+      pointer-events: none !important;
+      opacity: 0;
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.4s ease;
+      z-index: 2;
+    }
+
+    .floor-reflection {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 400px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, var(--active-color) 0%, transparent 75%);
+      opacity: 0;
+      filter: blur(8px);
+      pointer-events: none !important;
+      transition: opacity 0.4s ease, background 0.4s ease;
+      z-index: 1;
+    }
+
+    .lamp-shade {
+      position: absolute;
+      top: 50px;
+      width: 150px;
+      height: 65px;
+      background: #171d2b;
+      border: 3px solid #283347;
+      border-radius: 75px 75px 8px 8px;
+      z-index: 6;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+    }
+
+    .lamp-bulb {
+      width: 80px;
+      height: 14px;
+      background: #252e42;
+      border-radius: 10px 10px 50% 50%;
+      transition: all 0.3s ease;
+    }
+
+    .lamp-pole {
+      position: absolute;
+      top: 112px;
+      width: 8px;
+      height: 480px;
+      background: linear-gradient(to right, #252e40, #42526e, #182030);
+      border-radius: 4px;
+      z-index: 3;
+    }
+
+    .lamp-base {
+      position: absolute;
+      bottom: 45px;
+      width: 120px;
+      height: 14px;
+      background: #182030;
+      border: 2px solid #2a364d;
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.9);
+      z-index: 3;
+    }
+
+    /* Pull Cord / String */
+    .pull-cord {
+      position: absolute;
+      top: 112px;
+      left: calc(50% + 28px);
+      width: 34px;
+      height: 105px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 20;
+      user-select: none;
+      transition: transform 0.15s ease-out;
+    }
+
+    .pull-cord:active {
+      transform: translateY(22px);
+    }
+
+    .cord-string {
+      width: 2px;
+      height: 85px;
+      background: repeating-linear-gradient(to bottom, #7a8ba3 0px, #7a8ba3 3px, transparent 3px, transparent 6px);
+    }
+
+    .cord-knob {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #a4b3c9;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      transition: all 0.3s ease;
+    }
+
+    /* ================= LAMP ON STATES ================= */
+    body.lamp-on .light-cone {
+      opacity: 1;
+      transform: translateX(-50%) scaleY(1);
+    }
+
+    body.lamp-on .floor-reflection {
+      opacity: 0.4;
+    }
+
+    body.lamp-on .lamp-bulb {
+      background: var(--active-color);
+      box-shadow: 0 0 25px 8px var(--active-color);
+    }
+
+    body.lamp-on .cord-knob {
+      background: var(--active-color);
+      box-shadow: 0 0 10px var(--active-color);
+    }
+
+    /* ================= LOGIN FORM ================= */
+    .form-side {
+      width: 410px;
+      position: relative;
+      z-index: 50; /* Light beam se hamesha upar rahega */
+    }
+
+    .login-card {
+      background: rgba(18, 23, 36, 0.88);
+      border-radius: 20px;
+      padding: 36px 32px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      opacity: 0.2;
+      transform: scale(0.96);
+      filter: blur(2px);
+      transition: all 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    body.lamp-on .login-card {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+      border-color: rgba(255, 255, 255, 0.2);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 35px var(--active-glow);
+    }
+
+    .tab-switch {
+      display: inline-flex;
+      background: #0d111a;
+      border-radius: 30px;
+      padding: 4px;
+      margin-bottom: 20px;
+      border: 1px solid #20293d;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: #8392a8;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      background: #202a3d;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .login-card h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .login-card .caption {
+      font-size: 13px;
+      color: #8392a8;
+      margin-bottom: 22px;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .input-group.hide {
+      display: none;
+    }
+
+    .input-box {
+      width: 100%;
+      height: 46px;
+      background: #111624;
+      border: 1px solid #253047;
+      border-radius: 12px;
+      padding: 0 16px 0 42px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .input-box:focus {
+      border-color: var(--active-color);
+    }
+
+    .input-icon {
+      position: absolute;
+      top: 50%;
+      left: 14px;
+      transform: translateY(-50%);
+      color: #6d7b93;
+      font-size: 14px;
+    }
+
+    .extra-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 18px 0;
+      font-size: 12px;
+      color: #8392a8;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .remember-me input {
+      accent-color: var(--active-color);
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      color: #8392a8;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .forgot-link:hover {
+      color: var(--active-color);
+    }
+
+    .submit-button {
+      width: 100%;
+      height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--active-color);
+      color: #0b0f17;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      position: relative;
+      z-index: 10;
+      transition: transform 0.2s, box-shadow 0.3s, background-color 0.3s;
+    }
+
+    .submit-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--active-glow);
+    }
+
+    .submit-button:active {
+      transform: translateY(0);
+    }
+
+    .social-login-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.social-btn {
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.social-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.google-btn i { color: #ea4335; }
+.facebook-btn i { color: #1877f2; }
+
+.divider-line {
+  position: relative;
+  text-align: center;
+  margin: 12px 0 16px 0;
+}
+
+.divider-line::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.divider-line span {
+  position: relative;
+  background: #121724;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #8392a8;
+}
+  </style>
+</head>
+<body class="theme-yellow">
+
+  <div class="wrapper">
+
+    <!-- Lamp Elements -->
+    <div class="lamp-side">
+      <div class="light-cone"></div>
+      <div class="floor-reflection"></div>
+
+      <div class="lamp-shade">
+        <div class="lamp-bulb"></div>
+      </div>
+
+      <div class="lamp-pole"></div>
+      <div class="lamp-base"></div>
+
+      <div class="pull-cord" id="pullCord" title="Click string to toggle color / off">
+        <div class="cord-string"></div>
+        <div class="cord-knob"></div>
+      </div>
+    </div>
+
+    <!-- Login Form -->
+    <div class="form-side">
+      <div class="login-card">
+        
+        <div class="tab-switch">
+          <button class="tab-btn" id="btnSignIn" type="button">Sign in</button>
+          <button class="tab-btn active" id="btnCreateAccount" type="button">Create Account</button>
+        </div>
+
+        <h1 id="formTitle">Create Account</h1>
+        <p class="caption" id="formDesc">Start your journey with us by creating your profile.</p>
+
+        <!-- Google & Facebook Buttons -->
+        <div class="social-login-grid">
+          <button type="button" class="social-btn google-btn" id="btnGoogleLogin">
+            <i class="fa-brands fa-google"></i>
+            <span>Google</span>
+          </button>
+          <button type="button" class="social-btn facebook-btn" id="btnFacebookLogin">
+            <i class="fa-brands fa-facebook-f"></i>
+            <span>Facebook</span>
+          </button>
+        </div>
+
+        <div class="divider-line">
+          <span>OR</span>
+        </div>
+
+        <form id="authForm">
+          <!-- Full name field (Create account ke time visible, Sign in ke time hide) -->
+          <div class="input-group" id="nameFieldGroup">
+            <i class="fa-regular fa-user input-icon"></i>
+            <input type="text" class="input-box" id="fullNameInput" placeholder="Full Name" autocomplete="off">
+          </div>
+
+          <div class="input-group">
+  <div class="input-wrapper">
+    <i class="fa-regular fa-envelope input-icon" id="userIdentifierIcon"></i>
+    <input type="text" class="input-box" id="emailOrPhoneInput" placeholder="Gmail Address or Phone Number" autocomplete="off">
+  </div>
+  <span class="field-error" id="identifierError"></span>
+</div>
+
+          <div class="input-group">
+            <i class="fa-solid fa-lock input-icon"></i>
+            <input type="password" class="input-box" id="passwordInput" placeholder="Password" required>
+          </div>
+
+          <div class="extra-options">
+            <label class="remember-me">
+              <input type="checkbox" checked>
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="submit-button" id="submitBtn">Get Started</button>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Agar user pehle se logged-in hai, to login page mat kholo, direct home page bhej do
+if (localStorage.getItem('jobconnect_active_user')) {
+  window.location.replace("JobConnect3.html");
+}
+    //  Lamp Pulling Cord Switching the colour.
+    const pullCord = document.getElementById('pullCord');
+    const cycle = [ 'off','theme-yellow', 'theme-cyan', 'theme-purple'];
+    let currentIndex = 0;
+
+    pullCord.addEventListener('click', () => {
+      currentIndex = (currentIndex + 1) % cycle.length;
+      const currentMode = cycle[currentIndex];
+
+      if (currentMode === 'off') {
+        document.body.classList.remove('lamp-on');
+      } else {
+        document.body.classList.remove('theme-yellow', 'theme-cyan', 'theme-purple');
+        document.body.classList.add('lamp-on', currentMode);
+      }
+    });
+
+    // Switching the Tab (Sign in vs Create Account)
+    const btnSignIn = document.getElementById('btnSignIn');
+    const btnCreateAccount = document.getElementById('btnCreateAccount');
+    const formTitle = document.getElementById('formTitle');
+    const formDesc = document.getElementById('formDesc');
+    const nameFieldGroup = document.getElementById('nameFieldGroup');
+    const fullNameInput = document.getElementById('fullNameInput');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Click Sign In
+    btnSignIn.addEventListener('click', () => {
+      btnSignIn.classList.add('active');
+      btnCreateAccount.classList.remove('active');
+      
+      formTitle.textContent = 'Welcome Back';
+      formDesc.textContent = 'Please enter your details to sign in.';
+      submitBtn.textContent = 'Sign In';
+      
+      // Hide Full Name for login
+      nameFieldGroup.classList.add('hide');
+      fullNameInput.removeAttribute('required');
+    });
+
+    // Click Create Account
+    btnCreateAccount.addEventListener('click', () => {
+      btnCreateAccount.classList.add('active');
+      btnSignIn.classList.remove('active');
+      
+      formTitle.textContent = 'Create Account';
+      formDesc.textContent = 'Start your journey with us by creating your profile.';
+      submitBtn.textContent = 'Get Started';
+      
+      // Show Full Name for registration
+      nameFieldGroup.classList.remove('hide');
+      fullNameInput.setAttribute('required', 'true');
+    });
+
+    // 3. Form Submit Action
+    const authForm = document.getElementById('authForm');
+    authForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const isCreateAccount = btnCreateAccount.classList.contains('active');
+      const email = document.getElementById('emailInput').value;
+
+      if (isCreateAccount) {
+        alert(`Account created successfully for: ${email}`);
+      } else {
+        alert(`Signed in successfully as: ${email}`);
+      }
+    });
+
+   // Google se real user data lene ka code
+function handleCredentialResponse(response) {
+  const responsePayload = decodeJwtResponse(response.credential);
+  
+  const userEmail = responsePayload.email;
+  const userName = responsePayload.name;
+
+  localStorage.setItem('jobconnect_active_user', userEmail);
+  localStorage.setItem('jobconnect_user_name', userName);
+
+  window.location.replace("JobConnect3.html");
+}
+
+function decodeJwtResponse(token) {
+  let base64Url = token.split('.')[1];
+  let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+  let jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+  }).join(''));
+  return JSON.parse(jsonPayload);
+}
+
+// Google Sign-In button initialize
+window.addEventListener('load', () => {
+  if (window.google) {
+    google.accounts.id.initialize({
+      client_id: "551264118370-i06goqhgt0ooumr64qckclane5q5n3lh.apps.googleusercontent.com", // <-- Yahan apni Client ID daalein
+      callback: handleCredentialResponse
+    });
+
+    const gBtn = document.getElementById('btnGoogleLogin');
+    if (gBtn) {
+      gBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        google.accounts.id.prompt();
+      });
+    }
+  }
+});
+
+// Facebook Login Button Click
+const fbBtn = document.getElementById('btnFacebookLogin');
+if (fbBtn) {
+  fbBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    alert("Connecting to Facebook Account...");
+    // Facebook login page:
+    window.open("https://www.facebook.com/login", "_blank");
+  });
+}
+  </script>
+</body>
+</html>
