@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from flask_socketio import SocketIO, emit, join_room
 from flask_cors import CORS
 import html
@@ -11,6 +11,10 @@ app.config['SECRET_KEY'] = 'workzy_super_secure_random_key_2026'
 # Security: CORS Policy
 CORS(app, resources={r"/*": {"origins": "*"}})
 socketio = SocketIO(app, cors_allowed_origins="*")
+
+@app.route('/')
+def home():
+    return render_template('JobConnect3.html')
 
 # Database Init: Messages + Real Users Table
 def init_db():
